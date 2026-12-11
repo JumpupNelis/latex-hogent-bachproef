@@ -43,7 +43,21 @@
 \begin{document}
 
 \begin{abstract}
-  Hier schrijf je de samenvatting van je voorstel, als een doorlopende tekst van één paragraaf. Let op: dit is geen inleiding, maar een samenvattende tekst van heel je voorstel met inleiding (voorstelling, kaderen thema), probleemstelling en centrale onderzoeksvraag, onderzoeksdoelstelling (wat zie je als het concrete resultaat van je bachelorproef?), voorgestelde methodologie, verwachte resultaten en meerwaarde van dit onderzoek (wat heeft de doelgroep aan het resultaat?).
+  Veiligheidsinformatiebladen (SDS'en) worden steeds vaker met OCR en grote
+  taalmodellen (LLM's) omgezet naar gestructureerde data. De kwaliteit is echter niet
+  gegarandeerd. Bij NextSDS blijven fouten in de geëxtraheerde gegevens onopgemerkt,
+  omdat een controle over het hele extractieproces ontbreekt. Dit onderzoek gaat na hoe
+  een geautomatiseerd validatieframework zulke fouten betrouwbaar kan detecteren en
+  melden. Eerst worden de fouten in een steekproef van 500~SDS'en manueel
+  geanalyseerd. Daarna wordt een proof-of-concept gebouwd die de rubrieken 2, 3, 8 en 9
+  controleert met regels en met een LLM dat de waarden vergelijkt met de oorspronkelijke
+  PDF. De precision en recall per fouttype worden vergeleken met de huidige
+  kwaliteitscontrole. Verwacht wordt dat de regels fouten in het formaat en de
+  consistentie betrouwbaar vinden. Het LLM vindt daarnaast een deel van de inhoudelijke
+  fouten. Het zal echter ook soms een correcte waarde als fout melden. Als dat bevestigd
+  wordt, vullen beide controles elkaar aan. Het ontwikkelteam van NextSDS krijgt zo
+  inzicht in waar fouten ontstaan en welke controles het waard zijn om in productie op
+  te nemen.
 \end{abstract}
 
 \tableofcontents
