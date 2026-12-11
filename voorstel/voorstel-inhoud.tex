@@ -63,9 +63,9 @@ Dit onderzoek richt zich op het ontwikkelteam van NextSDS. Het framework wordt
 gebouwd voor de rubrieken 2 (identificatie van de gevaren), 3 (samenstelling en
 informatie over de bestanddelen), 8 (maatregelen ter beheersing van blootstelling en
 persoonlijke bescherming) en 9 (fysische en chemische eigenschappen), de rubrieken die
-voor NextSDS het belangrijkst zijn. De overige rubrieken worden verkennend onderzocht.
+voor NextSDS het belangrijkst zijn.
 
-Het onderzoek is geslaagd wanneer het framework, getest op 500 manueel gecontroleerde
+Het onderzoek is geslaagd wanneer het framework, getest op 100 manueel gecontroleerde
 SDS'en, voor de rubrieken 2, 3, 8 en 9:
 \begin{itemize}
   \item met de regels een precision van minstens 95~\% behaalt voor fouten in het
@@ -117,17 +117,19 @@ uit SDS'en werden geëxtraheerd, ontbreekt. Dit onderzoek ontwikkelt zo'n framew
 \section{Methodologie}%
 \label{sec:methodologie}
 
-Het framework wordt gebouwd en geëvalueerd voor de rubrieken 2, 3, 8 en 9. De overige
-rubrieken worden verkennend onderzocht.
+Het framework wordt gebouwd en geëvalueerd voor de rubrieken 2, 3, 8 en 9.
 
 \subsection{Analyse van de fouten (week 1 tot 3)}
 
+\begin{sloppypar}
 Het extractieproces van NextSDS wordt in kaart gebracht, samen met de velden die het
 platform gebruikt in zoekfuncties, filters en rapporten. Daarna wordt een willekeurige
-steekproef van 500~SDS'en manueel vergeleken met de oorspronkelijke PDF, volgens vooraf
+steekproef van 100~SDS'en manueel vergeleken met de oorspronkelijke PDF, volgens vooraf
 vastgelegde regels. Elke fout krijgt een fouttype, vertrekkend van
-\textcite{Abedjan2016}, en de stap waarin ze ontstond. De steekproef wordt opgesplitst
+\textcite{Abedjan2016}, en de stap waarin ze ontstond. Voor elke fout wordt nagegaan
+welke zoekfuncties, filters en rapporten daardoor een fout resultaat geven. De steekproef wordt opgesplitst
 in een ontwikkel- en een testset.
+\end{sloppypar}
 
 \textbf{Deliverable:} een overzicht van de fouttypes en een gelabelde dataset.
 
@@ -153,7 +155,8 @@ regels missen.
 
 Op de testset worden de precision en recall per fouttype berekend
 \autocite[sectie~8.3]{Manning2008}, voor de regels, het LLM en de combinatie, en
-vergeleken met de huidige kwaliteitscontrole van NextSDS. Ook de kosten per document
+vergeleken met de huidige kwaliteitscontrole van NextSDS, toegepast op dezelfde
+testset. Ook de kosten per document
 worden gemeten. Op basis daarvan worden aanbevelingen opgesteld voor NextSDS. Het
 framework wordt ontwikkeld in Python en Node.js, met gemini-3.1-flash-lite via OpenRouter.
 
