@@ -94,7 +94,7 @@ Voor extractie worden steeds vaker LLM's ingezet. \textcite{Arora2023} toonden a
 
 \subsection{Extractie uit SDS'en}
 
-\textcite[1, 4]{Pekel2025} extraheerden met de modellen GPT-3.5 en GPT-4o gegevens uit ongeveer 470 SDS'en. Hieronder vielen de productnaam, het signaalwoord, de H-zinnen en CAS-nummers. De nauwkeurigheid verschilde sterk per veld. Zo werd de releasedatum in de beste versie van de pipeline slechts in 74~\% van de gevallen correct geëxtraheerd. De auteurs besluiten dat manuele controle essentieel blijft. \textcite[9]{Otte2026} bouwden een NLP-pipeline zonder LLM voor 160 veiligheids- en materiaalinformatiebladen. Hier werden CAS-nummers goed herkend. Bij gevarenaanduidingen was slechts een derde van de geëxtraheerde waarden correct. Geen van beide studies controleert automatisch de geëxtraheerde waarden achteraf, bijvoorbeeld met een CAS-checksum.
+\textcite[1, 4]{Pekel2025} extraheerden met de modellen GPT-3.5 en GPT-4o gegevens uit ongeveer 470 SDS'en. Hieronder vielen de productnaam, het signaalwoord, de H-codes en CAS-nummers. De nauwkeurigheid verschilde sterk per veld. Zo werd de releasedatum in de beste versie van de pipeline slechts in 74~\% van de gevallen correct geëxtraheerd. De auteurs besluiten dat manuele controle essentieel blijft. \textcite[9]{Otte2026} bouwden een NLP-pipeline zonder LLM voor 160 veiligheids- en materiaalinformatiebladen. Hier werden CAS-nummers goed herkend. Bij gevarenaanduidingen was slechts een derde van de geëxtraheerde waarden correct. Geen van beide studies controleert automatisch de geëxtraheerde waarden achteraf, bijvoorbeeld met de controlesom van een CAS-nummer.
 
 \subsection{Foutdetectie met regels}
 
@@ -111,7 +111,7 @@ Een LLM kan als controleur ingezet worden voor fouten die de regels niet opvange
 De prestaties van een detectiemethode worden doorgaans uitgedrukt in precision en recall \autocite[sectie~8.3]{Manning2008}, zoals ook \textcite[998]{Abedjan2016} doen. Precision is het aandeel van de gemelde fouten dat echt een fout is. Recall is het aandeel van de echte fouten dat gemeld wordt. Accuracy is minder geschikt wanneer fouten zeldzaam zijn, omdat een methode die niets meldt toch hoog scoort.
 
 Extractie met OCR en LLM's levert fouten op, ook bij SDS'en. Deze blijven vaak onopgemerkt. Regels vinden niet alle fouten en een LLM als beoordelaar werd nog niet getoetst op geëxtraheerde data. Een framework dat regels en een LLM combineert om fouten op te sporen in gegevens die met OCR en LLM's
-uit SDS'en werden geëxtraheerd, ontbreekt. Dit onderzoek ontwikkelt zo een framework.
+uit SDS'en werden geëxtraheerd, ontbreekt. Dit onderzoek ontwikkelt zo'n framework.
 
 %---------- Methodologie ------------------------------------------------------
 \section{Methodologie}%
