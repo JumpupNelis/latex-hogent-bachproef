@@ -10,75 +10,186 @@
 % Dit voorstel is gebaseerd op het onderzoeksvoorstel dat werd geschreven in het
 % kader van het vak Research Methods dat ik (vorig/dit) academiejaar heb
 % uitgewerkt (met medesturent VOORNAAM NAAM als mede-auteur).
-% 
+%
 
 \section{Inleiding}%
 \label{sec:inleiding}
 
-Waarover zal je bachelorproef gaan? Introduceer het thema en zorg dat volgende zaken zeker duidelijk aanwezig zijn:
+Veiligheidsinformatiebladen (SDS'en) bevatten essentiële informatie over chemische producten, zoals gevarenaanduidingen (H-codes). De opbouw van een SDS is wettelijk vastgelegd~\autocite{REACH2020}. Het is opgedeeld in zestien rubrieken, maar wordt vaak aangeleverd als PDF, wat niet rechtstreeks door machines verwerkt kan worden. Ook neemt het gebruik van AI in bedrijven toe. In 2025 gebruikte 19,95~\% van de Europese bedrijven met minimum 10 werknemers minstens één AI-technologie \autocite{Eurostat2025}. Grote taalmodellen (LLM's) hebben de capaciteit om zulke documenten om te zetten naar gestructureerde data \autocite{Arora2023}. De kwaliteit van de geëxtraheerde data is echter niet gegarandeerd: LLM's kunnen informatie genereren die niet in de brontekst staat \autocite{Huang2025}.
 
+NextSDS verwerkt SDS'en op die manier. Het extractieproces loopt als volgt. Eerst haalt het systeem de tekst uit de PDF, met OCR wanneer het om een scan gaat. Daarna wordt die tekst opgesplitst in rubrieken. Vervolgens extraheert een LLM de gegevens uit elke rubriek. Voor sommige rubrieken, zoals rubriek 9, zet een tweede LLM-aanroep die gegevens daarna om naar getallen met een eenheid. Tot slot worden kolommen daaruit afgeleid, zoals de H-codes. Elke stap heeft eigen validatie; controle over het hele proces ontbreekt. Een analyse van 92.203 documenten in de databank van NextSDS toont aan dat de afgeleide kolom met H-codes bij 2,9~\% van de documenten leeg is. De broninformatie bevat die codes wel. Daarnaast komen tegenstrijdigheden voor: 179 records bevatten een signaalwoord zoals ``Gevaar'', maar geen enkele H-code. Dit levert geen foutmelding op, waardoor zulke fouten onopgemerkt blijven. Onderzoek bij AI-professionals wijst uit dat stille datafouten regelmatig voorkomen. Van de ondervraagden kreeg 92~\% te maken met minstens één ``data cascade'' \autocite[5]{Sambasivan2021}.
+
+Dit leidt tot de volgende onderzoeksvraag:
+
+\begin{quote}
+  \textit{Hoe kan een geautomatiseerd validatieframework fouten in data die met OCR en
+  LLM's uit SDS'en werd geëxtraheerd, betrouwbaar detecteren en melden?}
+\end{quote}
+
+Om deze vraag te beantwoorden, worden de volgende deelvragen onderzocht.
+
+\textbf{Probleemdomein}
+\begin{enumerate}
+  \item Welke soorten fouten ontstaan bij het extraheren van data uit PDF's met OCR en
+        LLM's, en bij de bewerkingen daarna?
+  \item Hoe vaak komt elk fouttype voor in de SDS-data van NextSDS, en in welke stap van
+        het extractieproces ontstaat het?
+  \item Wat is de impact van deze fouten op zoekfuncties, filters en rapporten?
+\end{enumerate}
+
+\textbf{Oplossingsdomein}
+\begin{enumerate}
+  \setcounter{enumi}{3}
+  \item Welke validatieregels kunnen deze fouttypes automatisch detecteren, en welke
+        fouten blijven onzichtbaar voor regels?
+  \item In welke mate vindt een LLM fouten die regels missen, wanneer het de geëxtraheerde waarden naast de oorspronkelijke PDF legt?
+  \item Hoeveel van de echte fouten vindt het framework, en hoe vaak duidt het ten
+        onrechte iets als fout aan?
+\end{enumerate}
+
+Het doel van dit onderzoek is een zelfontwikkelde proof-of-concept van een
+validatieframework voor de SDS-data van NextSDS. Het onderzoek levert de volgende
+resultaten op:
 \begin{itemize}
-  \item kaderen thema
-  \item de doelgroep
-  \item de probleemstelling en (centrale) onderzoeksvraag
-  \item de onderzoeksdoelstelling
+  \item een overzicht van de fouttypes, hun frequentie en de stap van het
+        extractieproces waarin ze ontstaan;
+  \item een proof-of-concept die fouten detecteert met validatieregels en een LLM als
+        tweede controle, en die de gevonden fouten meldt;
+  \item een evaluatierapport met per fouttype de precision en recall van het framework;
+  \item aanbevelingen voor de integratie van het framework in het extractieproces van
+        NextSDS.
 \end{itemize}
+Dit onderzoek richt zich op het ontwikkelteam van NextSDS. Het framework wordt
+gebouwd voor de rubrieken 2 (identificatie van de gevaren), 3 (samenstelling en
+informatie over de bestanddelen), 8 (maatregelen ter beheersing van blootstelling en
+persoonlijke bescherming) en 9 (fysische en chemische eigenschappen), de rubrieken die
+voor NextSDS het belangrijkst zijn. De overige rubrieken worden verkennend onderzocht.
 
-Denk er aan: een typische bachelorproef is \textit{toegepast onderzoek}, wat betekent dat je start vanuit een concrete probleemsituatie in bedrijfscontext, een \textbf{casus}. Het is belangrijk om je onderwerp goed af te bakenen: je gaat voor die \textit{ene specifieke probleemsituatie} op zoek naar een goede oplossing, op basis van de huidige kennis in het vakgebied.
-
-De doelgroep moet ook concreet en duidelijk zijn, dus geen algemene of vaag gedefinieerde groepen zoals \emph{bedrijven}, \emph{developers}, \emph{Vlamingen}, enz. Je richt je in elk geval op it-professionals, een bachelorproef is geen populariserende tekst. Eén specifiek bedrijf (die te maken hebben met een concrete probleemsituatie) is dus beter dan \emph{bedrijven} in het algemeen.
-
-Formuleer duidelijk de onderzoeksvraag! De begeleiders lezen nog steeds te veel voorstellen waarin we geen onderzoeksvraag terugvinden.
-
-Schrijf ook iets over de doelstelling. Wat zie je als het concrete eindresultaat van je onderzoek, naast de uitgeschreven scriptie? Is het een proof-of-concept, een rapport met aanbevelingen, \ldots Met welk eindresultaat kan je je bachelorproef als een succes beschouwen?
+Het onderzoek is geslaagd wanneer het framework, getest op 500 manueel gecontroleerde
+SDS'en, voor de rubrieken 2, 3, 8 en 9:
+\begin{itemize}
+  \item met de regels een precision van minstens 95~\% behaalt voor fouten in het
+        formaat en tegenstrijdigheden tussen velden;
+  \item met de combinatie van regels en LLM minstens 70~\% van alle echte fouten
+        vindt;
+  \item meer echte fouten vindt dan de huidige kwaliteitscontrole van NextSDS.
+\end{itemize}
 
 %---------- Stand van zaken ---------------------------------------------------
 
 \section{Literatuurstudie}%
 \label{sec:literatuurstudie}
 
-Hier beschrijf je de \emph{state-of-the-art} rondom je gekozen onderzoeksdomein, d.w.z.\ een inleidende, doorlopende tekst over het onderzoeksdomein van je bachelorproef. Je steunt daarbij heel sterk op de professionele \emph{vakliteratuur}, en niet zozeer op populariserende teksten voor een breed publiek. Wat is de huidige stand van zaken in dit domein, en wat zijn nog eventuele open vragen (die misschien de aanleiding waren tot je onderzoeksvraag!)?
+Deze sectie bespreekt de volgende onderdelen. Eerst wordt onderzocht waarom fouten in data een probleem vormen en welke fouten ontstaan bij het extraheren van gegevens uit SDS'en. Daarna komen bestaande methoden aan bod om fouten te detecteren. Vervolgens wordt de inzet van LLM's als controleur besproken. Tot slot volgt de evaluatie van deze methoden.
 
-Je mag de titel van deze sectie ook aanpassen (literatuurstudie, stand van zaken, enz.). Zijn er al gelijkaardige onderzoeken gevoerd? Wat concluderen ze? Wat is het verschil met jouw onderzoek?
+\subsection{Onopgemerkte fouten in data}
 
-Verwijs bij elke introductie van een term of bewering over het domein naar de vakliteratuur, bijvoorbeeld~\autocite{Hykes2013}! Denk zeker goed na welke werken je refereert en waarom.
+In een interviewstudie met 53 AI-professionals beschrijven \textcite[5, 8]{Sambasivan2021} hoe het opstapelen van problemen in data verderop in het proces negatieve gevolgen heeft. Dit fenomeen noemen ze \emph{data cascades}. Van de ondervraagden meldde 92~\% minstens één data cascade. Deze zijn moeilijk op te sporen door een gebrek aan duidelijke indicatoren en tools. Ze worden vaak laat of per toeval ontdekt.
 
-Draag zorg voor correcte literatuurverwijzingen! Een bronvermelding hoort thuis \emph{binnen} de zin waar je je op die bron baseert, dus niet er buiten! Maak meteen een verwijzing als je gebruik maakt van een bron. Doe dit dus \emph{niet} aan het einde van een lange paragraaf. Baseer nooit teveel aansluitende tekst op eenzelfde bron.
+\subsection{Extractie uit PDF's met OCR en LLM's}
 
-Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle nodige info aanwezig is om de bron terug te vinden (zoals uitvoerig besproken in de lessen Research Methods).
+Tekst van gescande documenten moet eerst met OCR worden herkend. \textcite[489--490]{VanStrien2020} onderzochten op historische krantenartikelen hoe de kwaliteit van OCR andere taken beïnvloedt. Hoe lager de OCR-kwaliteit, hoe slechter onder meer de herkenning van namen en de ontleding van zinnen werkten.
 
-% Voor literatuurverwijzingen zijn er twee belangrijke commando's:
-% \autocite{KEY} => (Auteur, jaartal) Gebruik dit als de naam van de auteur
-%   geen onderdeel is van de zin.
-% \textcite{KEY} => Auteur (jaartal)  Gebruik dit als de auteursnaam wel een
-%   functie heeft in de zin (bv. ``Uit onderzoek door Doll & Hill (1954) bleek
-%   ...'')
+Voor extractie worden steeds vaker LLM's ingezet. \textcite{Arora2023} toonden aan dat een LLM zonder training gestructureerde tabellen kan opbouwen uit documenten. Dit geldt voor HTML, tekst en PDF. De uitvoer was echter niet foutloos: bij extractie uit PDF-documenten van de FDA miste de directe aanpak gemiddeld 4,4 velden per document. Ook gaf ze waarden terug die niet expliciet vermeld stonden in de tekst. Dat sluit aan bij wat \textcite[sectie~2.3]{Huang2025} hallucinaties noemen: uitvoer die niet verifieerbaar is met de brontekst of die de gegeven context tegenspreekt.
 
-Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur van de tekst kan verduidelijken.
+\subsection{Extractie uit SDS'en}
+
+\textcite[1, 4]{Pekel2025} extraheerden met de modellen GPT-3.5 en GPT-4o gegevens uit ongeveer 470 SDS'en. Hieronder vielen de productnaam, het signaalwoord, de H-zinnen en CAS-nummers. De nauwkeurigheid verschilde sterk per veld. Zo werd de releasedatum in de beste versie van de pipeline slechts in 74~\% van de gevallen correct geëxtraheerd. De auteurs besluiten dat manuele controle essentieel blijft. \textcite[9]{Otte2026} bouwden een NLP-pipeline zonder LLM voor 160 veiligheids- en materiaalinformatiebladen. Hier werden CAS-nummers goed herkend. Bij gevarenaanduidingen was slechts een derde van de geëxtraheerde waarden correct. Geen van beide studies controleert automatisch de geëxtraheerde waarden achteraf, bijvoorbeeld met een CAS-checksum.
+
+\subsection{Foutdetectie met regels}
+
+\textcite[995--1002]{Abedjan2016} vergeleken bestaande tools voor foutdetectie op vijf datasets. Ze onderscheiden onder meer uitschieters, duplicaten, schendingen van regels en schendingen van patronen. Geen enkele tool presteerde het best op alle datasets. De recall steeg door tools te combineren, maar daar leed de precision sterk onder. Een deel van de fouten bleef door alle tools onopgemerkt.
+
+In een dataproces kunnen regels als automatische controles worden ingebouwd. \textcite[1782--1783]{Schelter2018} drukken zulke controles uit als \emph{unit tests} voor data. Die gaan onder meer volledigheid, uniciteit en geldige waardebereiken na. Ze stellen echter vast dat een waarde die aan alle regels voldoet, inhoudelijk nog steeds fout kan zijn.
+
+\subsection{Een LLM als controleur}
+
+Een LLM kan als controleur ingezet worden voor fouten die de regels niet opvangen. \textcite[secties~3.3, 3.4 en 4.2]{Zheng2023} stelden vast dat het oordeel van het model GPT-4 in ongeveer 85~\% van de gevallen overeenkwam met dat van menselijke experts. Dit is vergelijkbaar met de overeenstemming tussen experts onderling. Zo'n beoordelaar vertoont wel vooroordelen, onder meer voor de volgorde en de lengte van antwoorden. Door een referentie mee te geven en het model eerst te laten redeneren, worden die vooroordelen kleiner. Deze resultaten zijn gebaseerd op antwoorden van chatbots. Of ze ook gelden voor het controleren van geëxtraheerde waarden, werd niet onderzocht.
+
+\subsection{Evaluatie van foutdetectie}
+
+De prestaties van een detectiemethode worden doorgaans uitgedrukt in precision en recall \autocite[sectie~8.3]{Manning2008}, zoals ook \textcite[998]{Abedjan2016} doen. Precision is het aandeel van de gemelde fouten dat echt een fout is. Recall is het aandeel van de echte fouten dat gemeld wordt. Accuracy is minder geschikt wanneer fouten zeldzaam zijn, omdat een methode die niets meldt toch hoog scoort.
+
+Extractie met OCR en LLM's levert fouten op, ook bij SDS'en. Deze blijven vaak onopgemerkt. Regels vinden niet alle fouten en een LLM als beoordelaar werd nog niet getoetst op geëxtraheerde data. Een framework dat regels en een LLM combineert om fouten op te sporen in gegevens die met OCR en LLM's
+uit SDS'en werden geëxtraheerd, ontbreekt. Dit onderzoek ontwikkelt zo een framework.
 
 %---------- Methodologie ------------------------------------------------------
 \section{Methodologie}%
 \label{sec:methodologie}
 
-Hier beschrijf je hoe je van plan bent het onderzoek te voeren. Welke onderzoekstechniek ga je toepassen om elk van je onderzoeksvragen te beantwoorden? Gebruik je hiervoor literatuurstudie, interviews met belanghebbenden (bv.~voor requirements-analyse), experimenten, simulaties, vergelijkende studie, risico-analyse, PoC, \ldots?
+Het framework wordt gebouwd en geëvalueerd voor de rubrieken 2, 3, 8 en 9. De overige
+rubrieken worden verkennend onderzocht.
 
-Valt je onderwerp onder één van de typische soorten bachelorproeven die besproken zijn in de lessen Research Methods (bv.\ vergelijkende studie of risico-analyse)? Zorg er dan ook voor dat we duidelijk de verschillende stappen terug vinden die we verwachten in dit soort onderzoek!
+\subsection{Analyse van de fouten (week 1 tot 3)}
 
-Vermijd onderzoekstechnieken die geen objectieve, meetbare resultaten kunnen opleveren. Enquêtes, bijvoorbeeld, zijn voor een bachelorproef informatica meestal \textbf{niet geschikt}. De antwoorden zijn eerder meningen dan feiten en in de praktijk blijkt het ook bijzonder moeilijk om voldoende respondenten te vinden. Studenten die een enquête willen voeren, hebben meestal ook geen goede definitie van de populatie, waardoor ook niet kan aangetoond worden dat eventuele resultaten representatief zijn.
+Het extractieproces van NextSDS wordt in kaart gebracht, samen met de velden die het
+platform gebruikt in zoekfuncties, filters en rapporten. Daarna wordt een willekeurige
+steekproef van 500~SDS'en manueel vergeleken met het brondocument, volgens vooraf
+vastgelegde regels. Elke fout krijgt een fouttype, vertrekkend van
+\textcite{Abedjan2016}, en de stap waarin ze ontstond. De steekproef wordt opgesplitst
+in een ontwikkel- en een testset.
 
-Uit dit onderdeel moet duidelijk naar voor komen dat je bachelorproef ook technisch voldoen\-de diepgang zal bevatten. Het zou niet kloppen als een bachelorproef informatica ook door bv.\ een student marketing zou kunnen uitgevoerd worden.
+\textbf{Deliverable:} een overzicht van de fouttypes en een gelabelde dataset.
 
-Je beschrijft ook al welke tools (hardware, software, diensten, \ldots) je denkt hiervoor te gebruiken of te ontwikkelen.
+\subsection{Controle met regels (week 4 tot 6)}
 
-Probeer ook een tijdschatting te maken. Hoe lang zal je met elke fase van je onderzoek bezig zijn en wat zijn de concrete \emph{deliverables} in elke fase?
+Per veld worden regels opgesteld, zoals de controlesom van een CAS-nummer, de
+consistentie tussen het signaalwoord en de H-zinnen en een geldig bereik voor de pH.
+Ze worden uitgewerkt als automatische controles, naar het voorbeeld van
+\textcite{Schelter2018}, en getest op de ontwikkelset.
+
+\textbf{Deliverable:} een eerste versie van het framework met regels.
+
+\subsection{Controle met een LLM (week 7 tot 8)}
+
+Een LLM vergelijkt de geëxtraheerde waarden met de oorspronkelijke PDF. Het model krijgt
+de PDF als referentie en moet eerst redeneren, wat vooroordelen beperkt
+\autocite[sectie~3.4]{Zheng2023}. Gemeten wordt welke fouten het LLM vindt die de
+regels missen.
+
+\textbf{Deliverable:} het framework uitgebreid met een controle door een LLM.
+
+\subsection{Evaluatie en conclusie (week 9 tot 13)}
+
+Op de testset worden de precision en recall per fouttype berekend
+\autocite[sectie~8.3]{Manning2008}, voor de regels, het LLM en de combinatie, en
+vergeleken met de huidige kwaliteitscontrole van NextSDS. Ook de kosten per document
+worden gemeten. Op basis daarvan worden aanbevelingen opgesteld voor NextSDS. Het
+framework wordt ontwikkeld in Python en Node.js, met gemini-3.1-flash-lite via OpenRouter.
+
+\textbf{Deliverable:} een evaluatierapport met aanbevelingen, en de afgewerkte
+bachelorproef.
 
 %---------- Verwachte resultaten ----------------------------------------------
 \section{Verwacht resultaat, conclusie}%
 \label{sec:verwachte_resultaten}
 
-Hier beschrijf je welke resultaten je verwacht. Als je metingen en simulaties uitvoert, kan je hier al mock-ups maken van de grafieken samen met de verwachte conclusies. Benoem zeker al je assen en de onderdelen van de grafiek die je gaat gebruiken. Dit zorgt ervoor dat je concreet weet welk soort data je moet verzamelen en hoe je die moet meten.
+Verwacht wordt dat de regels en het LLM elkaar aanvullen. Regels controleren de vorm
+van een waarde en het verband tussen velden. Fouten in het formaat en tegenstrijdigheden
+tussen velden zullen ze daardoor bijna altijd vinden, en een melding van een regel zal
+bijna altijd een echte fout zijn. Een waarde met de juiste vorm die niet in het
+brondocument staat, zien ze niet \autocite[1782]{Schelter2018}. Het LLM vergelijkt elke
+waarde met de oorspronkelijke PDF en kan zulke inhoudelijke fouten wel vinden, ook
+wanneer ze bij de OCR ontstonden. Het zal echter ook correcte waarden als fout aanduiden.
+De combinatie zal daarom de meeste fouten vinden, met meer vals alarm dan de regels
+alleen. Tabel~\ref{tab:mockup} vat samen welke controle elk fouttype naar verwachting
+vindt.
 
-Wat heeft de doelgroep van je onderzoek aan het resultaat? Op welke manier zorgt jouw bachelorproef voor een meerwaarde?
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lcc}
+    \hline
+    Fouttype     & Regels & LLM   \\
+    \hline
+    Formaat      & ja     & deels \\
+    Ontbrekend   & deels  & deels \\
+    Inconsistent & ja     & nee   \\
+    Inhoudelijk  & nee    & deels \\
+    \hline
+  \end{tabular}
+  \caption{Verwachting per fouttype: vindt de controle deze fouten?}
+  \label{tab:mockup}
+\end{table}
 
-Hier beschrijf je wat je verwacht uit je onderzoek, met de motivatie waarom. Het is \textbf{niet} erg indien uit je onderzoek andere resultaten en conclusies vloeien dan dat je hier beschrijft: het is dan juist interessant om te onderzoeken waarom jouw hypothesen niet overeenkomen met de resultaten.
-
+Voor NextSDS levert dit inzicht op in waar fouten ontstaan en welke controles het
+waard zijn om in productie op te nemen.
