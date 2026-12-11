@@ -167,12 +167,12 @@ bachelorproef.
 Verwacht wordt dat de regels en het LLM elkaar aanvullen. Regels controleren de vorm
 van een waarde en het verband tussen velden. Fouten in het formaat en tegenstrijdigheden
 tussen velden zullen ze daardoor bijna altijd vinden, en een melding van een regel zal
-bijna altijd een echte fout zijn. Een waarde met de juiste vorm die niet in het
-brondocument staat, zien ze niet \autocite[1782]{Schelter2018}. Het LLM vergelijkt elke
+bijna altijd een echte fout zijn. Een waarde met de juiste vorm die niet in de
+oorspronkelijke PDF staat, zien ze niet \autocite[1782]{Schelter2018}. Het LLM vergelijkt elke
 waarde met de oorspronkelijke PDF en kan zulke inhoudelijke fouten wel vinden, ook
-wanneer ze bij de OCR ontstonden. Het zal echter ook correcte waarden als fout aanduiden.
-De combinatie zal daarom de meeste fouten vinden, met meer vals alarm dan de regels
-alleen. Tabel~\ref{tab:mockup} vat samen welke controle elk fouttype naar verwachting
+wanneer ze bij de OCR ontstonden. Het zal echter ook soms een correcte waarde als fout melden.
+De combinatie zal daarom de meeste fouten vinden, maar ook vaker een correcte waarde
+als fout melden dan de regels alleen. Tabel~\ref{tab:mockup} vat samen welke controle elk fouttype naar verwachting
 vindt.
 
 \begin{table}[h]
