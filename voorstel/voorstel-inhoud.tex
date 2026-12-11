@@ -88,13 +88,13 @@ In een interviewstudie met 53 AI-professionals beschrijven \textcite[5, 8]{Samba
 
 \subsection{Extractie uit PDF's met OCR en LLM's}
 
-Tekst van gescande documenten moet eerst met OCR worden herkend. \textcite[489--490]{VanStrien2020} onderzochten op historische krantenartikelen hoe de kwaliteit van OCR andere taken beïnvloedt. Hoe lager de OCR-kwaliteit, hoe slechter onder meer de herkenning van namen en de ontleding van zinnen werkten.
+Tekst van gescande documenten moet eerst met OCR worden herkend. \Textcite[489--490]{VanStrien2020} onderzochten op historische krantenartikelen hoe de kwaliteit van OCR andere taken beïnvloedt. Hoe lager de OCR-kwaliteit, hoe slechter onder meer de herkenning van namen en de ontleding van zinnen werkten.
 
 Voor extractie worden steeds vaker LLM's ingezet. \textcite{Arora2023} toonden aan dat een LLM zonder training gestructureerde tabellen kan opbouwen uit documenten. Dit geldt voor HTML, tekst en PDF. De uitvoer was echter niet foutloos: bij extractie uit PDF-documenten van de FDA miste de directe aanpak gemiddeld 4,4 velden per document. Ook gaf ze waarden terug die niet expliciet vermeld stonden in de tekst. Dat sluit aan bij wat \textcite[sectie~2.3]{Huang2025} hallucinaties noemen: uitvoer die niet verifieerbaar is met de brontekst of die de gegeven context tegenspreekt.
 
 \subsection{Extractie uit SDS'en}
 
-\textcite[1, 4]{Pekel2025} extraheerden met de modellen GPT-3.5 en GPT-4o gegevens uit ongeveer 470 SDS'en. Hieronder vielen de productnaam, het signaalwoord, de H-codes en CAS-nummers. De nauwkeurigheid verschilde sterk per veld. Zo werd de releasedatum in de beste versie van de pipeline slechts in 74~\% van de gevallen correct geëxtraheerd. De auteurs besluiten dat manuele controle essentieel blijft. \textcite[9]{Otte2026} bouwden een NLP-pipeline zonder LLM voor 160 veiligheids- en materiaalinformatiebladen. Hier werden CAS-nummers goed herkend. Bij gevarenaanduidingen was slechts een derde van de geëxtraheerde waarden correct. Geen van beide studies controleert automatisch de geëxtraheerde waarden achteraf, bijvoorbeeld met de controlesom van een CAS-nummer.
+\textcite[1, 4]{Pekel2026} extraheerden met de modellen GPT-3.5 en GPT-4o gegevens uit ongeveer 470 SDS'en. Hieronder vielen de productnaam, het signaalwoord, de H-\hspace{0pt}codes en CAS-\hspace{0pt}nummers. De nauwkeurigheid verschilde sterk per veld. Zo werd de releasedatum in de beste versie van de pipeline slechts in 74~\% van de gevallen correct geëxtraheerd. De auteurs besluiten dat manuele controle essentieel blijft. \textcite[9]{Otte2026} bouwden een NLP-pipeline zonder LLM voor 160 veiligheids- en materiaalinformatiebladen. Hier werden CAS-nummers goed herkend. Bij gevarenaanduidingen was slechts een derde van de geëxtraheerde waarden correct. Geen van beide studies controleert automatisch de geëxtraheerde waarden achteraf, bijvoorbeeld met de controlesom van een CAS-nummer.
 
 \subsection{Foutdetectie met regels}
 
