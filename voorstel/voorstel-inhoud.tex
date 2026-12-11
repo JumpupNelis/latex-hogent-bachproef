@@ -65,11 +65,11 @@ informatie over de bestanddelen), 8 (maatregelen ter beheersing van blootstellin
 persoonlijke bescherming) en 9 (fysische en chemische eigenschappen), de rubrieken die
 voor NextSDS het belangrijkst zijn.
 
-Het onderzoek is geslaagd wanneer het framework, getest op 100 manueel gecontroleerde
+Het onderzoek is geslaagd wanneer het framework, getest op 200 manueel gecontroleerde
 SDS'en, voor de rubrieken 2, 3, 8 en 9:
 \begin{itemize}
-  \item met de regels een precision van minstens 95~\% behaalt voor fouten in het
-        formaat en tegenstrijdigheden tussen velden;
+  \item met de regels een precision van minstens 95~\% en een recall van minstens
+        90~\% behaalt voor fouten in het formaat en tegenstrijdigheden tussen velden;
   \item met de combinatie van regels en LLM minstens 70~\% van alle echte fouten
         vindt;
   \item meer echte fouten vindt dan de huidige kwaliteitscontrole van NextSDS.
@@ -104,13 +104,15 @@ In een dataproces kunnen regels als automatische controles worden ingebouwd. \te
 
 \subsection{Een LLM als controleur}
 
-Een LLM kan als controleur ingezet worden voor fouten die de regels niet opvangen. \textcite[secties~3.3, 3.4 en 4.2]{Zheng2023} stelden vast dat het oordeel van het model GPT-4 in ongeveer 85~\% van de gevallen overeenkwam met dat van menselijke experts. Dit is vergelijkbaar met de overeenstemming tussen experts onderling. Zo'n beoordelaar vertoont wel vooroordelen, onder meer voor de volgorde en de lengte van antwoorden. Door een referentie mee te geven en het model eerst te laten redeneren, worden die vooroordelen kleiner. Deze resultaten zijn gebaseerd op antwoorden van chatbots. Of ze ook gelden voor het controleren van geëxtraheerde waarden, werd niet onderzocht.
+Een LLM kan als controleur ingezet worden voor fouten die de regels niet opvangen. \textcite[740--742]{Narayan2022} lieten het model GPT-3 per waarde in een tabel beoordelen of die een fout bevat. Met tien voorbeelden in de prompt behaalde het op twee datasets een F1-score, het harmonisch gemiddelde van precision en recall, van 97,8 en 99,1. Dat is minstens even hoog als de beste bestaande methode. Zonder voorbeelden presteerde het model veel zwakker. Het model beoordeelde de waarden wel op zichzelf, zonder ze te vergelijken met een bron. Bovendien had het moeite met vakjargon en was het gevoelig voor kleine wijzigingen in de prompt.
+
+\textcite[secties~3.3, 3.4 en 4.2]{Zheng2023} stelden vast dat het oordeel van het model GPT-4 in ongeveer 85~\% van de gevallen overeenkwam met dat van menselijke experts. Dit is vergelijkbaar met de overeenstemming tussen experts onderling. Zo'n beoordelaar vertoont wel vooroordelen, onder meer voor de volgorde en de lengte van antwoorden. Door een referentie mee te geven en het model eerst te laten redeneren, worden die vooroordelen kleiner. Deze resultaten zijn gebaseerd op antwoorden van chatbots. Of ze ook gelden voor het controleren van geëxtraheerde waarden, werd niet onderzocht.
 
 \subsection{Evaluatie van foutdetectie}
 
 De prestaties van een detectiemethode worden doorgaans uitgedrukt in precision en recall \autocite[sectie~8.3]{Manning2008}, zoals ook \textcite[998]{Abedjan2016} doen. Precision is het aandeel van de gemelde fouten dat echt een fout is. Recall is het aandeel van de echte fouten dat gemeld wordt. Accuracy is minder geschikt wanneer fouten zeldzaam zijn, omdat een methode die niets meldt toch hoog scoort.
 
-Extractie met OCR en LLM's levert fouten op, ook bij SDS'en. Deze blijven vaak onopgemerkt. Regels vinden niet alle fouten en een LLM als beoordelaar werd nog niet getoetst op geëxtraheerde data. Een framework dat regels en een LLM combineert om fouten op te sporen in gegevens die met OCR en LLM's
+Extractie met OCR en LLM's levert fouten op, ook bij SDS'en. Deze blijven vaak onopgemerkt. Regels vinden niet alle fouten. Een LLM kan fouten in tabellen opsporen, maar werd nog niet ingezet om geëxtraheerde waarden te toetsen aan de oorspronkelijke PDF. Een framework dat regels en een LLM combineert om fouten op te sporen in gegevens die met OCR en LLM's
 uit SDS'en werden geëxtraheerd, ontbreekt. Dit onderzoek ontwikkelt zo'n framework.
 
 %---------- Methodologie ------------------------------------------------------
@@ -124,11 +126,11 @@ Het framework wordt gebouwd en geëvalueerd voor de rubrieken 2, 3, 8 en 9.
 \begin{sloppypar}
 Het extractieproces van NextSDS wordt in kaart gebracht, samen met de velden die het
 platform gebruikt in zoekfuncties, filters en rapporten. Daarna wordt een willekeurige
-steekproef van 100~SDS'en manueel vergeleken met de oorspronkelijke PDF, volgens vooraf
+steekproef van 250~SDS'en manueel vergeleken met de oorspronkelijke PDF, volgens vooraf
 vastgelegde regels. Elke fout krijgt een fouttype, vertrekkend van
 \textcite{Abedjan2016}, en de stap waarin ze ontstond. Voor elke fout wordt nagegaan
 welke zoekfuncties, filters en rapporten daardoor een fout resultaat geven. De steekproef wordt opgesplitst
-in een ontwikkel- en een testset.
+in een ontwikkelset van 50 en een testset van 200~SDS'en.
 \end{sloppypar}
 
 \textbf{Deliverable:} een overzicht van de fouttypes en een gelabelde dataset.
@@ -146,7 +148,8 @@ Ze worden uitgewerkt als automatische controles, naar het voorbeeld van
 
 Een LLM vergelijkt de geëxtraheerde waarden met de oorspronkelijke PDF. Het model krijgt
 de PDF als referentie en moet eerst redeneren, wat vooroordelen beperkt
-\autocite[sectie~3.4]{Zheng2023}. Gemeten wordt welke fouten het LLM vindt die de
+\autocite[sectie~3.4]{Zheng2023}. Omdat een LLM gevoelig is voor de formulering van de prompt
+\autocite[742]{Narayan2022}, krijgt het vaste voorbeelden uit de ontwikkelset mee. Gemeten wordt welke fouten het LLM vindt die de
 regels missen.
 
 \textbf{Deliverable:} het framework uitgebreid met een controle door een LLM.
@@ -156,8 +159,7 @@ regels missen.
 Op de testset worden de precision en recall per fouttype berekend
 \autocite[sectie~8.3]{Manning2008}, voor de regels, het LLM en de combinatie, en
 vergeleken met de huidige kwaliteitscontrole van NextSDS, toegepast op dezelfde
-testset. Ook de kosten per document
-worden gemeten. Op basis daarvan worden aanbevelingen opgesteld voor NextSDS. Het
+testset. Op basis daarvan worden aanbevelingen opgesteld voor NextSDS. Het
 framework wordt ontwikkeld in Python en Node.js, met gemini-3.1-flash-lite via OpenRouter.
 
 \textbf{Deliverable:} een evaluatierapport met aanbevelingen, en de afgewerkte
